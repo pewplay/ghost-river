@@ -3,39 +3,43 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0a0f">
+  <meta name="theme-color" content="#173f3a">
   <title>Ghost River</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="ui/pewplay-estetica.css">
 </head>
 <body>
   <main id="app">
-    <section id="play" class="hidden" aria-label="Ghost River play area">
-      <header id="head">
-        <div class="stat"><span class="stat-label">Score</span><span id="stat-score" class="stat-value">0</span></div>
-        <div class="stat"><span class="stat-label">Hearts</span><span id="stat-hearts" class="stat-value">♥♥♥</span></div>
-        <div class="stat"><span class="stat-label">Reach</span><span id="stat-reach" class="stat-value">1/9</span></div>
-        <div class="stat"><span class="stat-label">Ghosts left</span><span id="stat-left" class="stat-value">0</span></div>
-        <div class="topbar">
-          <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
-          </button>
-          <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
-          </button>
-        </div>
-      </header>
+    <canvas id="game" role="img" aria-label="A little lantern boat rows up a haunted river. Round, striped, triangle-hooded and diamond ghosts drift down toward the boat: steer with the arrow keys or drag to dodge them, dash with Space or the DASH button, and collect gold star embers."></canvas>
+    <div id="banner" aria-hidden="true"></div>
+    <div id="touch-ring" class="hidden" aria-hidden="true"></div>
 
-      <div id="stage">
-        <canvas id="game" role="img" aria-label="A little lantern boat rows up a haunted river. Round, striped, triangle-hooded and diamond ghosts drift down toward the boat: steer with the arrow keys or drag to dodge them, dash with Space, and collect gold star embers."></canvas>
-        <div id="banner" aria-hidden="true"></div>
-      </div>
+    <div id="hud-mode" class="hidden">
+      <div class="mode-name" id="hud-mode-name">Classic</div>
+      <div class="mode-sub" id="hud-mode-sub">Reach 1/9 · Misty Bend</div>
+    </div>
 
-      <p id="hint">Steer with <strong>← → ↑ ↓</strong> / <strong>WASD</strong> or <strong>drag</strong>. <strong>Space</strong> dashes. Dodge every ghost, grab gold <strong>◆ embers</strong> (8 mend a heart), survive all <strong>9 reaches</strong> to Dawnmouth. <strong>Esc</strong> pause, <strong>M</strong> sound.</p>
-      <p id="live" class="sr-only" aria-live="polite"></p>
-    </section>
+    <div id="scoreboard" class="hidden">
+      <div class="sb-cell"><span class="sb-label">Hearts</span><span class="sb-big sb-hearts" id="stat-hearts">♥♥♥</span></div>
+      <div class="sb-cell sb-main"><span class="sb-label">Score</span><span class="sb-big" id="stat-score">0</span></div>
+      <div class="sb-cell"><span class="sb-label">Ghosts left</span><span class="sb-big" id="stat-left">0</span></div>
+    </div>
+
+    <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-pause" class="pp-iconbtn hidden" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <button id="btn-dash" class="hidden" type="button" aria-label="Dash">DASH</button>
+    <p id="live" class="sr-only" aria-live="polite"></p>
 
     <section id="start" class="pp-start" aria-labelledby="start-title">
       <div class="pp-start-inner">
@@ -43,12 +47,12 @@
           <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#14264a"/><path d="M10 0h32l-4 52H14z" fill="#1d5f7a"/><path d="M18 6c4 5-4 8 0 13M34 4c4 5-4 8 0 13" stroke="#7fd4e8" stroke-width="2.4" fill="none" stroke-linecap="round"/><g><path d="M26 8c5 0 8 4 8 9v7l-3-3-3 3-3-3-3 3-2-3-2 3v-7c0-5 3-9 8-9z" fill="#f2f5ff"/><circle cx="23" cy="16" r="1.8" fill="#14264a"/><circle cx="29" cy="16" r="1.8" fill="#14264a"/></g><path d="M13 40h26l-5 7H18z" fill="#8a5a33"/><circle cx="26" cy="34" r="4.5" fill="#ffd166"/><circle cx="26" cy="34" r="4.5" fill="none" stroke="#fff" stroke-width="1.6"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Ghost River</h1>
-            <p class="pp-start-lead">Row the lantern boat up a haunted river. Four kinds of ghosts drift down to meet you — dodge them all through nine reaches to Dawnmouth.</p>
+            <p class="pp-start-lead">Row the lantern boat up a haunted river with the arrow keys, WASD or by dragging; Space, Shift or the touch DASH button dashes. Four kinds of ghosts drift down to meet you — dodge them all through nine reaches to Dawnmouth. The red button, top-right, is fullscreen.</p>
           </div>
         </header>
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 480 150" aria-hidden="true"><rect width="480" height="150" fill="#14264a"/><path d="M150 0h180l34 150H116z" fill="#1d5f7a"/><path d="M196 8c8 12-8 18 0 30M286 4c8 12-8 18 0 30M240 96c8 12-8 18 0 30" stroke="#7fd4e8" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M0 150L116 0h34L52 150zM480 150L364 0h-34l98 150z" fill="#1e3a2f"/><g fill="#2e9f8a"><circle cx="52" cy="34" r="22"/><circle cx="88" cy="18" r="16"/><circle cx="428" cy="30" r="22"/><circle cx="394" cy="14" r="15"/></g><g><path d="M206 18c13 0 21 10 21 23v16l-7-7-7 7-7-7-7 7-7-7v-16c0-13 6-23 14-23z" fill="#f2f5ff"/><circle cx="200" cy="38" r="3.4" fill="#14264a"/><circle cx="214" cy="38" r="3.4" fill="#14264a"/><ellipse cx="207" cy="48" rx="3" ry="4.4" fill="#14264a"/></g><g><path d="M282 34l17 26v18l-8-7-9 7-9-7-8 7V60z" fill="#c9b8ff"/><path d="M273 66l9-8 9 8" stroke="#fff" stroke-width="4" fill="none"/></g><g><path d="M158 66l14 18-14 18-14-18z" fill="#ffd9ec"/><circle cx="158" cy="84" r="4" fill="#14264a"/></g><path d="M330 96l7 13 13 7-13 7-7 13-7-13-13-7 13-7z" fill="#ffd166"/><g><path d="M196 126h88l-16 20h-56z" fill="#8a5a33"/><path d="M204 126h72" stroke="#c98d54" stroke-width="5"/><circle cx="240" cy="112" r="13" fill="#2e9f8a"/><circle cx="240" cy="112" r="13" fill="none" stroke="#fff" stroke-width="3"/><path d="M228 118l-14 8 16 2z" fill="#ff7a66"/><circle cx="262" cy="104" r="7" fill="#ffd166"/><circle cx="262" cy="104" r="7" fill="none" stroke="#fff" stroke-width="2.4"/></g></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 480 150" aria-hidden="true"><rect width="480" height="150" fill="#14264a"/><path d="M150 0h180l34 150H116z" fill="#1d5f7a"/><path d="M196 8c8 12-8 18 0 30M286 4c8 12-8 18 0 30M240 96c8 12-8 18 0 30" stroke="#7fd4e8" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M0 150L116 0h34L52 150zM480 150L364 0h-34l98 150z" fill="#1e3a2f"/><g fill="#2e9f8a"><circle cx="52" cy="34" r="22"/><circle cx="88" cy="18" r="16"/><circle cx="428" cy="30" r="22"/><circle cx="394" cy="14" r="15"/></g><g><path d="M206 18c13 0 21 10 21 23v16l-7-7-7 7-7-7-7 7-7-7v-16c0-13 6-23 14-23z" fill="#f2f5ff"/><circle cx="200" cy="38" r="3.4" fill="#14264a"/><circle cx="214" cy="38" r="3.4" fill="#14264a"/><ellipse cx="207" cy="48" rx="3" ry="4.4" fill="#14264a"/></g><g><path d="M282 34l17 26v18l-8-7-9 7-9-7-8 7V60z" fill="#c9b8ff"/><path d="M273 66l9-8 9 8" stroke="#fff" stroke-width="4" fill="none"/></g><g><path d="M158 66l14 18-14 18-14-18z" fill="#ffd9ec"/><circle cx="158" cy="84" r="4" fill="#14264a"/></g><path d="M330 96l7 13 13 7-13 7-7 13-7-13-13-7 13-7z" fill="#ffd166"/><g><path d="M196 126h88l-16 20h-56z" fill="#8a5a33"/><path d="M204 126h72" stroke="#c98d54" stroke-width="5"/><circle cx="240" cy="112" r="13" fill="#2e9f8a"/><circle cx="240" cy="112" r="13" fill="none" stroke="#fff" stroke-width="3"/><path d="M228 118l-14 8 16 2z" fill="#ff7a66"/><circle cx="262" cy="104" r="7" fill="#ffd166"/><circle cx="262" cy="104" r="7" fill="none" stroke="#fff" stroke-width="2.4"/></g></svg>
             <h2 class="pp-mode-title">Nine reaches, four ghosts</h2>
             <p class="pp-mode-text">Round drifters, striped weavers, triangle seekers that home in, diamond flickers that jump ahead of you. <strong>Gentle</strong>: 5 hearts, retry the reach. <strong>Classic</strong>: 3 hearts. <strong>Swift ×1.5</strong>: faster river, 1.5× points.</p>
             <div class="pp-seg" role="group" aria-label="Mode">
@@ -56,8 +60,10 @@
               <button type="button" data-mode="classic">Classic</button>
               <button type="button" data-mode="swift">Swift ×1.5</button>
             </div>
-            <button id="btn-play" class="pp-btn primary" type="button">Push off!</button>
-            <button id="btn-continue" class="pp-btn hidden" type="button">Continue</button>
+            <div class="start-actions">
+              <button id="btn-play" class="pp-btn primary" type="button">Push off!</button>
+              <button id="btn-continue" class="pp-btn hidden" type="button">Continue</button>
+            </div>
           </article>
         </div>
         <p id="record" class="pp-start-foot"></p>
@@ -80,6 +86,5 @@
     </div>
   </main>
   <script src="game.js"></script>
-  <script src="ui/pewplay-estetica.js"></script>
 </body>
 </html>

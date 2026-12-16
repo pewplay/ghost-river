@@ -1,5 +1,9 @@
 /* Ghost River — original PewPlay game. Row the lantern boat up nine haunted
-   reaches, dodging four kinds of ghosts. All art and sound from code. */
+   reaches, dodging four kinds of ghosts. All art and sound from code.
+   Zero-bar HUD, misty dawn river: mode top-left, big scoreboard top-centre,
+   red fullscreen + pause/sound top-right (fullscreen also in the menu).
+   Panels barely rounded, never pills. Banks, forest and mist fill the
+   whole screen at any aspect; drag to row, touch DASH button to dash. */
 (function () {
   'use strict';
   var W = 720, H = 900;
@@ -25,7 +29,25 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $('game'), ctx = canvas.getContext('2d');
-  canvas.width = W; canvas.height = H;
+  var viewK = 1, viewOX = 0, viewOY = 0, dpr = 1;
+  var showTouch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  function resize() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    var w = window.innerWidth, h = window.innerHeight;
+    if (!w || !h) return;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    /* the river lives below the HUD signs; banks and forest fill the rest */
+    var sb = $('scoreboard');
+    var hudTop = (sb && !sb.classList.contains('hidden'))
+      ? sb.getBoundingClientRect().bottom + 10
+      : (w <= 640 ? 140 : h <= 520 ? 84 : 104);
+    var availH = Math.max(180, h - hudTop);
+    viewK = Math.min(w / W, availH / H);
+    viewOX = (w - W * viewK) / 2;
+    viewOY = hudTop + (availH - H * viewK) / 2;
+  }
+  window.addEventListener('resize', resize);
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var store = {
     get: function (k, d) { try { var v = localStorage.getItem('ghost-river:' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -83,17 +105,27 @@
   function banner(msg) {
     var b = $('banner'); b.textContent = msg; b.classList.add('show'); bannerT = 1.6;
   }
+  function showHud(on) {
+    $('hud-mode').classList.toggle('hidden', !on);
+    $('scoreboard').classList.toggle('hidden', !on);
+    $('btn-pause').classList.toggle('hidden', !on);
+    $('btn-dash').classList.toggle('hidden', !(on && showTouch));
+    if (!on) $('touch-ring').classList.add('hidden');
+    resize();
+  }
   function updateHud() {
+    $('hud-mode-name').textContent = mode[0].toUpperCase() + mode.slice(1) + (mode === 'swift' ? ' ×1.5' : '');
+    $('hud-mode-sub').textContent = 'Reach ' + reach + '/9 · ' + R().name;
     $('stat-score').textContent = Math.round(score);
     var h = ''; for (var i = 0; i < Math.max(0, hearts); i++) h += '♥';
     $('stat-hearts').textContent = h || '—';
-    $('stat-reach').textContent = reach + '/9';
     $('stat-left').textContent = toSpawn + ghosts.length;
+    $('btn-dash').classList.toggle('cooling', boat.dashCd > 0);
   }
   function startRun(fromReach) {
     score = 0; hearts = M().hearts; embers = 0; dodged = 0; nearMisses = 0; loop = 0;
     reach = clamp(fromReach || 1, 1, 9);
-    $('start').classList.add('hidden'); $('play').classList.remove('hidden');
+    $('start').classList.add('hidden'); showHud(true);
     hidePanel(); state = 'playing';
     beginReach(true);
     announce('Reach ' + reach + ', ' + R().name + '. Dodge the ghosts!');
@@ -170,7 +202,7 @@
   }
   function toMenu() {
     state = 'menu'; hidePanel();
-    $('play').classList.add('hidden'); $('start').classList.remove('hidden');
+    showHud(false); $('start').classList.remove('hidden');
     renderRecord();
   }
   function renderRecord() {
@@ -239,7 +271,7 @@
     if (Math.abs(boat.vx) > 24) boat.face = boat.vx > 0 ? 1 : -1;
     if (boat.invuln > 0) boat.invuln -= dt;
     if (boat.dashT > 0) boat.dashT -= dt;
-    if (boat.dashCd > 0) boat.dashCd -= dt;
+    if (boat.dashCd > 0) { boat.dashCd -= dt; if (boat.dashCd <= 0) updateHud(); }
     if (!reduced && rnd() < dt * 9) ripples.push({ x: boat.x + (rnd() - 0.5) * 60, y: boat.y + 30, r: 4, t: 0 });
 
     /* spawning */
@@ -321,7 +353,7 @@
   }
   function dash() {
     if (state !== 'playing' || boat.dashCd > 0) return;
-    boat.dashT = 0.2; boat.dashCd = 2.2;
+    boat.dashT = 0.2; boat.dashCd = 2.2; updateHud();
     if (!keys.left && !keys.right && !pointer) boat.vx += boat.face * 380;
     sfx('dash');
   }
@@ -376,50 +408,73 @@
   }
   function draw() {
     var hue = R().hue, dk = dark();
+    var B = 2800; // banks, forest and river continue past the world: full-bleed
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = dk ? '#0a1a14' : '#1e4633';
+    ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+    ctx.translate(viewOX, viewOY);
+    ctx.scale(viewK, viewK);
     ctx.save();
     if (shake > 0) ctx.translate((rnd() - 0.5) * shake, (rnd() - 0.5) * shake);
     /* banks */
-    var bank = ctx.createLinearGradient(0, 0, 0, H);
+    var bank = ctx.createLinearGradient(0, -B, 0, H + B);
     bank.addColorStop(0, dk ? '#10241c' : '#2c5f46'); bank.addColorStop(1, dk ? '#0a1a14' : '#1e4633');
-    ctx.fillStyle = bank; ctx.fillRect(-12, -12, W + 24, H + 24);
+    ctx.fillStyle = bank; ctx.fillRect(-B, -B, W + 2 * B, H + 2 * B);
     /* river */
     var water = ctx.createLinearGradient(0, 0, 0, H);
     water.addColorStop(0, 'hsl(' + hue + ',58%,' + (dk ? 20 : (reach === 9 ? 46 : 34)) + '%)');
     water.addColorStop(1, 'hsl(' + hue + ',62%,' + (dk ? 13 : (reach === 9 ? 34 : 25)) + '%)');
     ctx.fillStyle = water;
     ctx.beginPath();
-    ctx.moveTo(RIVER.left, -12);
-    for (var y = 0; y <= H; y += 60) ctx.lineTo(RIVER.left + Math.sin(y * 0.012 + 1) * 12, y);
-    for (var y2 = H; y2 >= 0; y2 -= 60) ctx.lineTo(RIVER.right + Math.sin(y2 * 0.012) * 12, y2);
+    ctx.moveTo(RIVER.left + Math.sin(-B * 0.012 + 1) * 12, -B);
+    for (var y = -B; y <= H + B; y += 60) ctx.lineTo(RIVER.left + Math.sin(y * 0.012 + 1) * 12, y);
+    for (var y2 = H + B; y2 >= -B; y2 -= 60) ctx.lineTo(RIVER.right + Math.sin(y2 * 0.012) * 12, y2);
     ctx.closePath(); ctx.fill();
+    /* pale mist drifting over the water and banks */
+    ctx.fillStyle = dk ? 'rgba(210,230,240,.06)' : 'rgba(244,251,240,.10)';
+    for (var mi = 0; mi < 5; mi++) {
+      var mx = W / 2 + Math.sin(mi * 2.3) * 90 + (reduced ? 0 : Math.sin(time * 0.16 + mi * 1.7) * 34);
+      var my = ((mi * 263 + (reduced ? 0 : time * 14)) % (H + 320)) - 160;
+      ctx.beginPath(); ctx.ellipse(mx, my, 205, 26, 0, 0, 7); ctx.fill();
+    }
     /* current lines */
     ctx.strokeStyle = 'rgba(190,235,255,.34)'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
     var off = reduced ? 0 : (time * 90) % 150;
     for (var cx = RIVER.left + 60; cx < RIVER.right - 30; cx += 92) {
-      for (var cy = -150 + off; cy < H; cy += 150) {
+      for (var cy = -B + off; cy < H + B; cy += 150) {
         ctx.beginPath();
         ctx.moveTo(cx + Math.sin(cy * 0.02 + cx) * 8, cy);
         ctx.quadraticCurveTo(cx + 12, cy + 22, cx + Math.sin((cy + 44) * 0.02 + cx) * 8, cy + 44);
         ctx.stroke();
       }
     }
-    /* reeds + trees on banks (deterministic) */
-    var s2 = 987654;
-    function r2() { s2 = (s2 * 1103515245 + 12345) & 0x7fffffff; return s2 / 0x7fffffff; }
-    for (var i = 0; i < 26; i++) {
-      var side = i % 2 ? 1 : -1;
-      var tx = side < 0 ? 18 + r2() * 58 : W - 18 - r2() * 58;
-      var ty = r2() * H, tr = 17 + r2() * 20;
-      ctx.fillStyle = dk ? '#173d2c' : '#2e7d57';
-      ctx.beginPath(); ctx.arc(tx, ty, tr, 0, 7); ctx.fill();
-      ctx.fillStyle = dk ? '#1f5139' : '#3a9a6c';
-      ctx.beginPath(); ctx.arc(tx - tr * 0.3, ty - tr * 0.35, tr * 0.62, 0, 7); ctx.fill();
+    /* forest + reeds on both banks, continuing past the world (deterministic) */
+    function hash2(a, b2) { var n = Math.sin(a * 127.1 + b2 * 311.7) * 43758.5453; return n - Math.floor(n); }
+    var vx0 = -viewOX / viewK - 90, vx1 = (window.innerWidth - viewOX) / viewK + 90;
+    var vy0 = -viewOY / viewK - 90, vy1 = (window.innerHeight - viewOY) / viewK + 90;
+    for (var gx = Math.floor(vx0 / 124); gx * 124 < vx1; gx++) {
+      for (var gy = Math.floor(vy0 / 124); gy * 124 < vy1; gy++) {
+        var tx = gx * 124 + hash2(gx, gy) * 76, ty = gy * 124 + hash2(gy, gx * 3) * 76;
+        if (tx > RIVER.left - 46 && tx < RIVER.right + 46) continue; // keep the water clear
+        var tr = 16 + hash2(gx * 5, gy) * 19;
+        ctx.fillStyle = dk ? '#173d2c' : '#2e7d57';
+        ctx.beginPath(); ctx.arc(tx, ty, tr, 0, 7); ctx.fill();
+        ctx.fillStyle = dk ? '#1f5139' : '#3a9a6c';
+        ctx.beginPath(); ctx.arc(tx - tr * 0.3, ty - tr * 0.35, tr * 0.62, 0, 7); ctx.fill();
+        if (hash2(gx * 9, gy * 7) > 0.72) { // firefly / dawn sparkle in the trees
+          ctx.fillStyle = 'rgba(255,209,102,.75)';
+          ctx.beginPath(); ctx.arc(tx + tr * 0.4, ty - tr * 0.2, 2.6, 0, 7); ctx.fill();
+        }
+      }
     }
     ctx.strokeStyle = dk ? '#2e7d57' : '#46b57e'; ctx.lineWidth = 4;
-    for (var k = 0; k < 30; k++) {
-      var rx = (k % 2 ? RIVER.right + 4 + r2() * 16 : RIVER.left - 20 + r2() * 16);
-      var ry = r2() * H;
-      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.quadraticCurveTo(rx + (k % 2 ? 7 : -7), ry - 22, rx + (k % 2 ? 12 : -12), ry - 40); ctx.stroke();
+    for (var k = Math.floor(vy0 / 64); k * 64 < vy1; k++) {
+      [-1, 1].forEach(function (side) {
+        var rx = side > 0 ? RIVER.right + 2 + hash2(k, side) * 18 : RIVER.left - 20 + hash2(k, side) * 18;
+        var ry = k * 64 + hash2(side, k) * 34;
+        ctx.beginPath(); ctx.moveTo(rx, ry);
+        ctx.quadraticCurveTo(rx + side * 7, ry - 22, rx + side * 12, ry - 40); ctx.stroke();
+      });
     }
     /* ripples */
     ctx.strokeStyle = 'rgba(210,245,255,.5)'; ctx.lineWidth = 2.4;
@@ -497,12 +552,12 @@
     /* dash meter */
     if (state === 'playing' || state === 'paused') {
       ctx.save();
-      ctx.fillStyle = 'rgba(10,18,36,.55)'; rr(18, H - 44, 150, 26, 13); ctx.fill();
+      ctx.fillStyle = 'rgba(10,18,36,.55)'; rr(RIVER.left + 12, H - 48, 168, 30, 5); ctx.fill();
       ctx.fillStyle = boat.dashCd <= 0 ? '#ffd166' : '#7d8aa5';
       var frac = boat.dashCd <= 0 ? 1 : 1 - boat.dashCd / 2.2;
-      if (frac > 0.02) { rr(22, H - 40, 142 * frac, 18, 9); ctx.fill(); }
-      ctx.fillStyle = '#fff'; ctx.font = '800 14px system-ui, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(boat.dashCd <= 0 ? 'DASH READY' : 'dash…', 93, H - 26);
+      if (frac > 0.02) { rr(RIVER.left + 16, H - 44, 160 * frac, 22, 4); ctx.fill(); }
+      ctx.fillStyle = '#fff'; ctx.font = '800 16px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(boat.dashCd <= 0 ? 'DASH READY' : 'dash…', RIVER.left + 96, H - 27);
       ctx.restore();
     }
     /* floating texts */
@@ -533,18 +588,47 @@
 
   /* ---------- input ---------- */
   function stagePos(e) {
-    var r = canvas.getBoundingClientRect();
-    return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+    return { x: (e.clientX - viewOX) / viewK, y: (e.clientY - viewOY) / viewK };
   }
-  var stage = $('stage');
-  stage.addEventListener('pointerdown', function (e) {
+  var rowId = null;
+  function moveRing(e) {
+    var ring = $('touch-ring');
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  }
+  canvas.addEventListener('pointerdown', function (e) {
     e.preventDefault(); audio();
-    if (state === 'playing') pointer = stagePos(e);
+    if (e.pointerType === 'touch' && !showTouch) {
+      showTouch = true;
+      if (state === 'playing') $('btn-dash').classList.remove('hidden');
+    }
+    if (state === 'playing') {
+      rowId = e.pointerId;
+      pointer = stagePos(e);
+      if (e.pointerType === 'touch') { moveRing(e); $('touch-ring').classList.remove('hidden'); }
+      canvas.setPointerCapture && e.pointerId !== undefined && canvas.setPointerCapture(e.pointerId);
+    }
   });
-  stage.addEventListener('pointermove', function (e) { if (pointer) pointer = stagePos(e); });
-  window.addEventListener('pointerup', function () { pointer = null; });
-  window.addEventListener('pointercancel', function () { pointer = null; });
-  stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  canvas.addEventListener('pointermove', function (e) {
+    if (pointer && e.pointerId === rowId) {
+      pointer = stagePos(e);
+      if (e.pointerType === 'touch') moveRing(e);
+    }
+  });
+  ['pointerup', 'pointercancel'].forEach(function (ev) {
+    canvas.addEventListener(ev, function (e) {
+      if (e.pointerId === rowId) { pointer = null; rowId = null; $('touch-ring').classList.add('hidden'); }
+    });
+  });
+  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  var dashBtn = $('btn-dash');
+  dashBtn.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); e.stopPropagation(); audio();
+    dashBtn.classList.add('on'); dash();
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+    dashBtn.addEventListener(ev, function () { dashBtn.classList.remove('on'); });
+  });
   document.addEventListener('keydown', function (e) {
     var k = e.key.toLowerCase();
     if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].indexOf(k) >= 0 && state === 'playing') e.preventDefault();
@@ -554,6 +638,7 @@
     else if (k === 'arrowdown' || k === 's') keys.down = true;
     else if (k === ' ' || k === 'shift') { audio(); dash(); }
     else if (k === 'escape' || k === 'p') {
+      if (k === 'escape' && fsElement()) return; // Esc leaves fullscreen, no pause
       if (state === 'playing') pauseGame();
       else if (state === 'paused') { state = 'playing'; hidePanel(); }
     } else if (k === 'm') toggleSound();
@@ -574,10 +659,40 @@
     b.setAttribute('aria-label', muted ? 'Sound off' : 'Sound on');
   }
   if (muted) { $('btn-sound').setAttribute('aria-pressed', 'false'); $('btn-sound').setAttribute('aria-label', 'Sound off'); }
-  $('btn-sound').addEventListener('click', function () { audio(); toggleSound(); });
-  $('btn-pause').addEventListener('click', function () {
+  $('btn-sound').addEventListener('click', function (e) { audio(); toggleSound(); e.currentTarget.blur(); });
+  $('btn-pause').addEventListener('click', function (e) {
     if (state === 'playing') pauseGame();
     else if (state === 'paused') { state = 'playing'; hidePanel(); }
+    e.currentTarget.blur();
+  });
+  /* fullscreen: red button in-game, also in the menu. iPhone Safari has no
+     element fullscreen: button hidden. A refused request hides it too. */
+  var btnFs = $('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); resize(); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function () {
+    audio();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+    btnFs.blur();
+  });
+  [btnFs, $('btn-pause'), $('btn-sound')].forEach(function (b) {
+    b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
   });
   document.querySelectorAll('[data-mode]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -593,7 +708,7 @@
 
   /* ---------- arrange / test hooks ---------- */
   function arrange(kind) {
-    $('start').classList.add('hidden'); $('play').classList.remove('hidden'); hidePanel();
+    $('start').classList.add('hidden'); showHud(true); hidePanel();
     state = 'playing'; score = 640; hearts = 3; embers = 5; loop = 0;
     if (kind === 'flicker') {
       reach = 5; beginReach(true); score = 1480; hearts = 3;
@@ -638,5 +753,6 @@
     keys: keys
   };
   renderRecord();
+  resize();
   draw();
 })();
