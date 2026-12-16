@@ -1,1 +1,77 @@
-{"$schema":"https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json","about":"Dusk on the river, and the mist is full of faces. You are the lantern keeper, rowing a little boat up nine haunted reaches — from Misty Bend and Reedwater to the Mothlight Narrows and, at last, Dawnmouth. Ghosts drift down the current to meet you, and one touch costs a heart.\n\nFour kinds haunt the water, each with its own shape: round drifters fall straight, tall striped weavers sway from bank to bank, triangle-hooded seekers home in on your boat, and diamond flickers vanish and jump in ahead of you with a dashed warning ring. Gold star embers drift down too: grab eight to mend a heart, skim past a ghost for a near-miss bonus, and dash with Space when the river gets crowded.\n\nGentle mode gives five hearts and lets you retry a reach, Classic gives three hearts for the whole voyage, and Swift runs the river faster for 1.5x points. Your best scores and furthest reach are saved, so you can always continue the voyage.","added":"2026-09-28","author":"PewPlay","category":"Arcade","controls":[{"action":"Row the boat","input":"Arrow keys or WASD"},{"action":"Row toward your finger","input":"Drag (mouse or touch)"},{"action":"Dash","input":"Space or Shift"},{"action":"Pause and resume","input":"Esc or P"},{"action":"Sound on or off","input":"M"}],"cover":"cover.png","description":"Row the lantern boat up a haunted river and dodge four kinds of ghosts across nine misty reaches in this free browser game.","draft":false,"faq":[{"answer":"Yes, it is completely free and runs in your browser with nothing to install.","question":"Is Ghost River free to play?"},{"answer":"Yes. Drag to row the boat; it plays best with the phone held upright.","question":"Can I play Ghost River on a phone or tablet?"},{"answer":"Nine, from Misty Bend to Dawnmouth. Ghosts get faster and more frequent on each reach, and new ghost kinds join from reach two, three and four.","question":"How many reaches are there?"},{"answer":"Gentle gives five hearts, a slower river and a retry of the current reach. Classic gives three hearts for the whole voyage. Swift runs faster and pays 1.5x points.","question":"What is the difference between Gentle, Classic and Swift?"},{"answer":"Yes. Every ghost has its own shape and pattern — round with dots, tall with stripes, triangle hood with a chevron, diamond with a ring — and embers are gold stars, so nothing depends on color alone.","question":"I am colorblind. Can I still play?"}],"howToPlay":"Steer the boat with the arrow keys, WASD or by dragging. Dodge every ghost drifting down the river: clear the whole quota of a reach to row on to the next. Space dashes, gold embers mend hearts eight at a time, and near misses pay bonus points. Survive all nine reaches to reach Dawnmouth.","orientation":"portrait","playMode":"SinglePlayer","screenshots":["screenshots/1.png","screenshots/2.png","screenshots/3.png"],"tags":["dodge","ghosts","river","lantern","colorblind friendly"],"tips":["Stay near the middle of the river so you can escape to either bank when a ghost lines up with you.","Seekers commit to your position: wait until one is close, then dash sideways and it will sail past.","A flicker shows a dashed ring and an exclamation mark where it will appear — be somewhere else when it lands.","Weavers sway in a steady rhythm. Cross behind one just after it swings away from you.","Skimming past a ghost without touching it pays a near-miss bonus, but greed costs hearts."],"title":"Ghost River"}
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "about": "Dusk on the river, and the mist is full of faces. You are the lantern keeper, rowing a little boat up nine haunted reaches — from Misty Bend and Reedwater to the Mothlight Narrows and, at last, Dawnmouth. Ghosts drift down the current to meet you, and one touch costs a heart.\n\nFour kinds haunt the water, each with its own shape: round drifters fall straight, tall striped weavers sway from bank to bank, triangle-hooded seekers home in on your boat, and diamond flickers vanish and jump in ahead of you with a dashed warning ring. Gold star embers drift down too: grab eight to mend a heart, skim past a ghost for a near-miss bonus, and dash with Space when the river gets crowded.\n\nGentle mode gives five hearts and lets you retry a reach, Classic gives three hearts for the whole voyage, and Swift runs the river faster for 1.5x points. Your best scores and furthest reach are saved, so you can always continue the voyage.",
+  "added": "2026-09-28",
+  "author": "PewPlay",
+  "category": "Arcade",
+  "controls": [
+    {
+      "action": "Row the boat",
+      "input": "Arrow keys or WASD"
+    },
+    {
+      "action": "Row toward your finger",
+      "input": "Drag (mouse or touch)"
+    },
+    {
+      "action": "Dash",
+      "input": "Space / Shift / touch DASH button"
+    },
+    {
+      "action": "Pause and resume",
+      "input": "Esc / P / pause button"
+    },
+    {
+      "action": "Sound on or off",
+      "input": "M"
+    }
+  ],
+  "cover": "cover.png",
+  "description": "Row the lantern boat up a haunted river and dodge four kinds of ghosts across nine misty reaches in this free browser game.",
+  "draft": false,
+  "faq": [
+    {
+      "answer": "Yes, it is completely free and runs in your browser with nothing to install.",
+      "question": "Is Ghost River free to play?"
+    },
+    {
+      "answer": "Yes. Drag to row the boat and tap the DASH button to dash; it plays best with the phone held upright. The red button at the top-right switches to fullscreen where the browser supports it.",
+      "question": "Can I play Ghost River on a phone or tablet?"
+    },
+    {
+      "answer": "Nine, from Misty Bend to Dawnmouth. Ghosts get faster and more frequent on each reach, and new ghost kinds join from reach two, three and four.",
+      "question": "How many reaches are there?"
+    },
+    {
+      "answer": "Gentle gives five hearts, a slower river and a retry of the current reach. Classic gives three hearts for the whole voyage. Swift runs faster and pays 1.5x points.",
+      "question": "What is the difference between Gentle, Classic and Swift?"
+    },
+    {
+      "answer": "Yes. Every ghost has its own shape and pattern — round with dots, tall with stripes, triangle hood with a chevron, diamond with a ring — and embers are gold stars, so nothing depends on color alone.",
+      "question": "I am colorblind. Can I still play?"
+    }
+  ],
+  "howToPlay": "Steer the boat with the arrow keys, WASD or by dragging. Dodge every ghost drifting down the river: clear the whole quota of a reach to row on to the next. Space, Shift or the touch DASH button dashes, gold embers mend hearts eight at a time, and near misses pay bonus points. Survive all nine reaches to reach Dawnmouth.",
+  "orientation": "portrait",
+  "playMode": "SinglePlayer",
+  "screenshots": [
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
+  ],
+  "tags": [
+    "dodge",
+    "ghosts",
+    "river",
+    "lantern",
+    "colorblind friendly"
+  ],
+  "tips": [
+    "Stay near the middle of the river so you can escape to either bank when a ghost lines up with you.",
+    "Seekers commit to your position: wait until one is close, then dash sideways and it will sail past.",
+    "A flicker shows a dashed ring and an exclamation mark where it will appear — be somewhere else when it lands.",
+    "Weavers sway in a steady rhythm. Cross behind one just after it swings away from you.",
+    "Skimming past a ghost without touching it pays a near-miss bonus, but greed costs hearts."
+  ],
+  "title": "Ghost River"
+}
