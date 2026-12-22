@@ -27,9 +27,14 @@
     }
   ],
   "cover": "cover.png",
-  "description": "Row the lantern boat up a haunted river and dodge four kinds of ghosts across nine misty reaches in this free browser game.",
+  "seoTitle": "Ghost River: Free Boat Dodging Game Online",
+  "description": "Ghost River is a free online arcade game: row a lantern boat up a haunted river and dodge four kinds of ghosts across nine reaches.",
   "draft": false,
   "faq": [
+    {
+      "question": "How do you play Ghost River?",
+      "answer": "Row the boat around incoming ghosts, dash out of tight spots and gather gold embers to restore hearts. Survive all nine reaches of the river to complete the voyage."
+    },
     {
       "answer": "Yes, it is completely free and runs in your browser with nothing to install.",
       "question": "Is Ghost River free to play?"
@@ -51,7 +56,7 @@
       "question": "I am colorblind. Can I still play?"
     }
   ],
-  "howToPlay": "Steer the boat with the arrow keys, WASD or by dragging. Dodge every ghost drifting down the river: clear the whole quota of a reach to row on to the next. Space, Shift or the touch DASH button dashes, gold embers mend hearts eight at a time, and near misses pay bonus points. Survive all nine reaches to reach Dawnmouth.",
+  "howToPlay": "In Ghost River, you row a lantern boat up nine haunted reaches to arrive at Dawnmouth. Steer with the arrow keys, W A S D or by dragging. Dodge the ghosts drifting downstream, and clear the quota of each reach to row on. Press Space, Shift or the DASH button to dash. Some ghosts fall straight, some sway, some home in on you and some vanish and jump ahead.\n\nEach touch costs a heart. Collect eight gold embers to mend one, and skim past ghosts for near-miss bonuses. Gentle gives five hearts and lets you retry a reach. Classic gives three hearts for the whole voyage. Swift runs the river faster for 1.5x points. Your best scores and furthest reach are saved.",
   "orientation": "portrait",
   "playMode": "SinglePlayer",
   "screenshots": [
